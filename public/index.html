@@ -1,0 +1,592 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Comparador de Financiamiento · BCRA</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;800&family=DM+Sans:wght@300;400;600;700&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:       #080818;
+      --bg2:      #0f0f26;
+      --bg3:      #14142e;
+      --accent:   #00d4aa;
+      --gold:     #f5a623;
+      --danger:   #ff4d6d;
+      --text:     #f0f0f0;
+      --muted:    #666;
+      --border:   #ffffff0f;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'DM Sans', sans-serif;
+      min-height: 100vh;
+    }
+
+    /* ── Header ── */
+    header {
+      background: linear-gradient(180deg, #0e0e24 0%, var(--bg) 100%);
+      border-bottom: 1px solid #ffffff08;
+      padding: 28px 40px 24px;
+    }
+    .header-inner {
+      max-width: 1100px;
+      margin: 0 auto;
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 20px;
+    }
+    .header-eyebrow {
+      font-size: 10px;
+      color: var(--accent);
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+    h1 {
+      font-family: 'Playfair Display', serif;
+      font-size: 34px;
+      background: linear-gradient(90deg, #fff 0%, var(--accent) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .header-sub { margin-top: 6px; color: var(--muted); font-size: 13px; }
+
+    .stats { display: flex; gap: 28px; }
+    .stat { text-align: center; }
+    .stat-val {
+      font-family: 'Playfair Display', serif;
+      font-size: 24px;
+      font-weight: 800;
+      color: var(--accent);
+      line-height: 1;
+    }
+    .stat-lbl {
+      font-size: 9px;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-top: 3px;
+    }
+
+    /* ── Main ── */
+    main { max-width: 1100px; margin: 0 auto; padding: 32px 40px; }
+
+    /* ── Tabs ── */
+    .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 24px; }
+    .tab {
+      padding: 9px 18px;
+      border-radius: 40px;
+      border: 1px solid #ffffff14;
+      background: transparent;
+      color: var(--muted);
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 600;
+      font-family: inherit;
+      transition: all .2s;
+    }
+    .tab:hover { border-color: #00d4aa44; color: #ccc; }
+    .tab.active {
+      border-color: var(--accent);
+      background: #00d4aa18;
+      color: var(--accent);
+    }
+
+    /* ── Filter bar ── */
+    .filters {
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px 22px;
+      margin-bottom: 20px;
+      display: flex;
+      gap: 18px;
+      flex-wrap: wrap;
+      align-items: flex-end;
+    }
+    .filter-group { display: flex; flex-direction: column; gap: 6px; }
+    .filter-group.grow { flex: 1; min-width: 200px; }
+    label.filter-label {
+      font-size: 10px;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+    label.filter-label span { color: var(--accent); }
+    input[type=range] { width: 100%; accent-color: var(--accent); }
+    select {
+      padding: 8px 12px;
+      border-radius: 8px;
+      background: var(--bg);
+      border: 1px solid #ffffff14;
+      color: var(--text);
+      font-size: 12px;
+      font-family: inherit;
+      min-width: 150px;
+    }
+    .btn-search {
+      padding: 10px 28px;
+      border-radius: 40px;
+      border: none;
+      background: linear-gradient(135deg, var(--accent), #00a884);
+      color: var(--bg);
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+      font-family: inherit;
+      white-space: nowrap;
+      transition: opacity .2s;
+    }
+    .btn-search:disabled { opacity: .4; cursor: not-allowed; }
+
+    /* ── Result meta ── */
+    .result-meta {
+      font-size: 11px;
+      color: var(--muted);
+      letter-spacing: 1px;
+      margin-bottom: 14px;
+    }
+    .result-meta span { color: var(--accent); }
+
+    /* ── Cards ── */
+    .card {
+      background: linear-gradient(135deg, #0f0f26, #14142e);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px 22px;
+      margin-bottom: 10px;
+      cursor: pointer;
+      transition: border-color .2s, background .2s;
+      border-left: 3px solid transparent;
+    }
+    .card:hover { border-color: #00d4aa22; }
+    .card.open {
+      background: linear-gradient(135deg, #13132e, #1c1c3a);
+      border-color: #00d4aa33;
+    }
+
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+    }
+    .card-left { flex: 1; min-width: 0; }
+    .card-entity {
+      font-size: 10px;
+      color: #00d4aa88;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      margin-bottom: 3px;
+    }
+    .card-name {
+      font-family: 'Playfair Display', serif;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .card-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    .tag {
+      font-size: 11px;
+      padding: 2px 9px;
+      border-radius: 20px;
+      font-weight: 600;
+      background: #ffffff10;
+      color: #aaa;
+    }
+    .tag.accent {
+      background: #00d4aa20;
+      color: var(--accent);
+      border: 1px solid #00d4aa30;
+    }
+
+    .card-rates { display: flex; gap: 20px; align-items: center; flex-shrink: 0; }
+    .rate-block { text-align: center; }
+    .rate-val {
+      font-family: 'Playfair Display', serif;
+      font-size: 15px;
+      font-weight: 800;
+      padding: 3px 10px;
+      border-radius: 20px;
+    }
+    .rate-val.green { color: #00d4aa; background: #00d4aa18; }
+    .rate-val.yellow { color: var(--gold); background: #f5a62318; }
+    .rate-val.red { color: var(--danger); background: #ff4d6d18; }
+    .rate-lbl { font-size: 9px; color: var(--muted); margin-top: 3px; letter-spacing: 1px; }
+
+    .toggle-icon { color: #444; font-size: 16px; }
+
+    /* ── Card details ── */
+    .card-details {
+      margin-top: 18px;
+      padding-top: 16px;
+      border-top: 1px solid #ffffff10;
+    }
+    .details-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+      gap: 10px;
+    }
+    .detail-item {
+      background: #ffffff07;
+      border-radius: 10px;
+      padding: 9px 12px;
+    }
+    .detail-lbl {
+      font-size: 9px;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-bottom: 3px;
+    }
+    .detail-val { font-size: 12px; color: #ddd; font-weight: 600; }
+
+    .detail-extra {
+      margin-top: 10px;
+      background: #00d4aa0d;
+      border: 1px solid #00d4aa1a;
+      border-radius: 10px;
+      padding: 10px 14px;
+    }
+    .detail-extra .detail-lbl { color: #00d4aa88; margin-bottom: 4px; }
+    .detail-extra .detail-val { font-size: 12px; color: #999; line-height: 1.6; font-weight: 400; }
+
+    /* ── States ── */
+    .spinner-wrap {
+      display: flex; flex-direction: column;
+      align-items: center; padding: 70px 0; gap: 14px;
+    }
+    .spinner {
+      width: 44px; height: 44px; border-radius: 50%;
+      border: 3px solid #1a1a35;
+      border-top-color: var(--accent);
+      animation: spin .8s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .spinner-txt { color: #444; font-size: 12px; letter-spacing: 2px; }
+
+    .error-box {
+      background: #ff4d6d12;
+      border: 1px solid #ff4d6d30;
+      border-radius: 12px;
+      padding: 14px 18px;
+      color: var(--danger);
+      font-size: 13px;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 90px 0;
+    }
+    .empty-icon { font-size: 56px; margin-bottom: 16px; }
+    .empty-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 22px;
+      color: #2a2a50;
+      margin-bottom: 8px;
+    }
+    .empty-sub { color: #333; font-size: 13px; }
+
+    @media (max-width: 600px) {
+      header, main { padding-left: 20px; padding-right: 20px; }
+      h1 { font-size: 24px; }
+      .card-rates { gap: 12px; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div>
+      <div class="header-eyebrow">● Datos en tiempo real · API BCRA · Régimen de Transparencia v1.0</div>
+      <h1>Comparador de Financiamiento</h1>
+      <p class="header-sub">Para emprendedores · Consultora de Negocios</p>
+    </div>
+    <div class="stats" id="stats" style="display:none"></div>
+  </div>
+</header>
+
+<main>
+  <!-- Tabs -->
+  <div class="tabs" id="tabs">
+    <button class="tab active" data-key="personales"   data-path="/Prestamos/Personales">👤 Préstamos Personales</button>
+    <button class="tab"        data-key="prendarios"   data-path="/Prestamos/Prendarios">🚗 Préstamos Prendarios</button>
+    <button class="tab"        data-key="hipotecarios" data-path="/Prestamos/Hipotecarios">🏠 Préstamos Hipotecarios</button>
+    <button class="tab"        data-key="tarjetas"     data-path="/TarjetasCredito">💳 Tarjetas de Crédito</button>
+  </div>
+
+  <!-- Filters -->
+  <div class="filters">
+    <div class="filter-group grow">
+      <label class="filter-label">TEA máxima: <span id="tasa-val">400%</span></label>
+      <input type="range" id="range-tasa" min="10" max="400" step="10" value="400"/>
+    </div>
+    <div class="filter-group">
+      <label class="filter-label">Perfil del solicitante</label>
+      <select id="sel-beneficiario">
+        <option>Todos</option>
+        <option>Personas humanas en relación de dependencia</option>
+        <option>Personas humanas Monotributistas</option>
+        <option>Personas humanas Responsables Inscriptos</option>
+        <option>Empleados públicos</option>
+        <option>Clientes con cuenta en la entidad</option>
+        <option>PyMEs</option>
+      </select>
+    </div>
+    <div class="filter-group">
+      <label class="filter-label">Moneda</label>
+      <select id="sel-moneda"><option>Todos</option></select>
+    </div>
+    <div class="filter-group">
+      <label class="filter-label">Ordenar por</label>
+      <select id="sel-sort">
+        <option value="tasa">Menor TEA</option>
+        <option value="cft">Menor CFT</option>
+        <option value="monto">Mayor monto</option>
+      </select>
+    </div>
+    <button class="btn-search" id="btn-search">🔍 Buscar</button>
+  </div>
+
+  <!-- Output -->
+  <div id="output">
+    <div class="empty-state">
+      <div class="empty-icon">🏦</div>
+      <div class="empty-title">Seleccioná un producto y presioná Buscar</div>
+      <div class="empty-sub">Los datos se obtienen en tiempo real desde la API pública del BCRA</div>
+    </div>
+  </div>
+</main>
+
+<script>
+  // ── Helpers ────────────────────────────────────────────────────────────────
+  const fmt$ = n => n == null ? "—" :
+    new Intl.NumberFormat("es-AR", { style:"currency", currency:"ARS", maximumFractionDigits:0 }).format(n);
+  const fmtPct = n => n == null ? "—" : `${Number(n).toFixed(2)}%`;
+  const rateClass = v => v < 80 ? "green" : v < 160 ? "yellow" : "red";
+
+  // ── State ──────────────────────────────────────────────────────────────────
+  let currentPath = "/Prestamos/Personales";
+  let currentKey  = "personales";
+  let allResults  = [];
+
+  // ── DOM refs ───────────────────────────────────────────────────────────────
+  const output   = document.getElementById("output");
+  const statsEl  = document.getElementById("stats");
+  const rangeTasa = document.getElementById("range-tasa");
+  const tasaVal  = document.getElementById("tasa-val");
+  const selBenef = document.getElementById("sel-beneficiario");
+  const selMoneda = document.getElementById("sel-moneda");
+  const selSort  = document.getElementById("sel-sort");
+  const btnSearch = document.getElementById("btn-search");
+
+  // ── Tabs ───────────────────────────────────────────────────────────────────
+  document.getElementById("tabs").addEventListener("click", e => {
+    const tab = e.target.closest(".tab");
+    if (!tab) return;
+    document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
+    tab.classList.add("active");
+    currentPath = tab.dataset.path;
+    currentKey  = tab.dataset.key;
+    allResults  = [];
+    statsEl.style.display = "none";
+    output.innerHTML = `<div class="empty-state">
+      <div class="empty-icon">🏦</div>
+      <div class="empty-title">Seleccioná un producto y presioná Buscar</div>
+      <div class="empty-sub">Los datos se obtienen en tiempo real desde la API pública del BCRA</div>
+    </div>`;
+  });
+
+  // ── Range label ────────────────────────────────────────────────────────────
+  rangeTasa.addEventListener("input", () => {
+    tasaVal.textContent = rangeTasa.value + "%";
+    renderFiltered();
+  });
+  [selBenef, selMoneda, selSort].forEach(el =>
+    el.addEventListener("change", renderFiltered));
+
+  // ── Fetch ──────────────────────────────────────────────────────────────────
+  btnSearch.addEventListener("click", async () => {
+    btnSearch.disabled = true;
+    btnSearch.textContent = "Buscando…";
+    output.innerHTML = `<div class="spinner-wrap">
+      <div class="spinner"></div>
+      <div class="spinner-txt">CONSULTANDO API BCRA…</div>
+    </div>`;
+    statsEl.style.display = "none";
+
+    try {
+      // Llamada al proxy propio — sin CORS, sin costo de IA
+      const res  = await fetch(`/api/bcra?path=${encodeURIComponent(currentPath)}`);
+      const data = await res.json();
+
+      if (data.status === 200 && Array.isArray(data.results)) {
+        allResults = data.results;
+
+        // Poblar selector de moneda
+        const monedas = ["Todos", ...new Set(allResults.map(r => r.denominacion).filter(Boolean))];
+        selMoneda.innerHTML = monedas.map(m => `<option>${m}</option>`).join("");
+
+        // Stats
+        const rKey = currentKey === "tarjetas"
+          ? "tasaEfectivaAnualMaximaFinanciacion"
+          : "tasaEfectivaAnualMaxima";
+        const rates = allResults.map(r => r[rKey]).filter(r => r > 0);
+        const avg   = rates.reduce((a, b) => a + b, 0) / rates.length;
+        statsEl.innerHTML = [
+          { l:"Productos",    v: rates.length },
+          { l:"TEA mínima",   v: fmtPct(Math.min(...rates)) },
+          { l:"TEA promedio", v: fmtPct(avg) },
+        ].map(s => `<div class="stat">
+          <div class="stat-val">${s.v}</div>
+          <div class="stat-lbl">${s.l}</div>
+        </div>`).join("");
+        statsEl.style.display = "flex";
+
+        renderFiltered();
+      } else {
+        throw new Error("La API devolvió status " + data.status);
+      }
+    } catch (err) {
+      output.innerHTML = `<div class="error-box">⚠️ ${err.message}</div>`;
+    } finally {
+      btnSearch.disabled = false;
+      btnSearch.textContent = "🔍 Buscar";
+    }
+  });
+
+  // ── Render ─────────────────────────────────────────────────────────────────
+  function renderFiltered() {
+    if (!allResults.length) return;
+
+    const maxTasa  = +rangeTasa.value;
+    const benef    = selBenef.value;
+    const moneda   = selMoneda.value;
+    const sortBy   = selSort.value;
+    const rKey     = currentKey === "tarjetas"
+      ? "tasaEfectivaAnualMaximaFinanciacion"
+      : "tasaEfectivaAnualMaxima";
+
+    const filtered = allResults
+      .filter(item => {
+        if ((item[rKey] || 0) > maxTasa) return false;
+        if (benef !== "Todos" && !(item.beneficiario || "").toLowerCase().includes(benef.toLowerCase())) return false;
+        if (moneda !== "Todos" && item.denominacion !== moneda) return false;
+        return true;
+      })
+      .sort((a, b) => {
+        if (sortBy === "tasa")  return (a[rKey] || 999) - (b[rKey] || 999);
+        if (sortBy === "cft")   return (a.costoFinancieroEfectivoTotalMaximo || 999) - (b.costoFinancieroEfectivoTotalMaximo || 999);
+        if (sortBy === "monto") return (b.montoMaximoOtorgable || 0) - (a.montoMaximoOtorgable || 0);
+        return 0;
+      });
+
+    const meta = `<div class="result-meta">
+      MOSTRANDO <span>${filtered.length}</span> DE ${allResults.length} PRODUCTOS
+    </div>`;
+
+    if (!filtered.length) {
+      output.innerHTML = meta + `<div style="text-align:center;padding:60px 0;color:#333;font-size:14px">
+        Ningún producto coincide con los filtros actuales.
+      </div>`;
+      return;
+    }
+
+    output.innerHTML = meta + filtered.map(item => buildCard(item)).join("");
+
+    // Click para expandir
+    output.querySelectorAll(".card").forEach(card => {
+      card.addEventListener("click", () => {
+        card.classList.toggle("open");
+        const det = card.querySelector(".card-details");
+        const ico = card.querySelector(".toggle-icon");
+        det.style.display = det.style.display === "block" ? "none" : "block";
+        ico.textContent = det.style.display === "block" ? "▲" : "▼";
+      });
+    });
+  }
+
+  function buildCard(item) {
+    const isTarjeta = currentKey === "tarjetas";
+    const rate  = isTarjeta ? item.tasaEfectivaAnualMaximaFinanciacion : item.tasaEfectivaAnualMaxima;
+    const cft   = item.costoFinancieroEfectivoTotalMaximo;
+    const rc    = rateClass(rate);
+    const leftBorderColor = rc === "green" ? "#00d4aa" : rc === "yellow" ? "#f5a623" : "#ff4d6d";
+
+    const tags = [
+      item.denominacion ? `<span class="tag accent">${item.denominacion}</span>` : "",
+      item.tipoTasa     ? `<span class="tag">${item.tipoTasa}</span>` : "",
+      !isTarjeta && item.plazoMaximoOtorgable > 0 ? `<span class="tag">${item.plazoMaximoOtorgable} meses</span>` : "",
+      !isTarjeta && item.montoMaximoOtorgable > 0 ? `<span class="tag">Hasta ${fmt$(item.montoMaximoOtorgable)}</span>` : "",
+    ].filter(Boolean).join("");
+
+    const details = [
+      { l:"Ingreso mínimo mensual",   v: fmt$(item.ingresoMinimoMensual) },
+      { l:"Antigüedad laboral mín.",  v: item.antiguedadLaboralMinimaMeses ? `${item.antiguedadLaboralMinimaMeses} meses` : null },
+      { l:"Edad máxima",              v: item.edadMaximaSolicitada ? `${item.edadMaximaSolicitada} años` : null },
+      { l:"Relación cuota/ingreso",   v: item.relacionCuotaIngreso ? `${item.relacionCuotaIngreso}%` : null },
+      { l:"Cancelación anticipada",   v: item.cargoMaximoCancelacionAnticipada != null ? `${item.cargoMaximoCancelacionAnticipada}%` : null },
+      { l:"Monto mínimo",             v: item.montoMinimoOtorgable > 0 ? fmt$(item.montoMinimoOtorgable) : null },
+      { l:"Beneficiarios",            v: item.beneficiario },
+      { l:"Destino",                  v: item.destinoFondos },
+      { l:"Segmento",                 v: item.segmento },
+      { l:"Cuota c/$10.000",          v: item.cuotaInicial ? fmt$(item.cuotaInicial) : null },
+      isTarjeta && { l:"Comisión mensual",    v: fmt$(item.comisionMaximaAdministracionMantenimiento) },
+      isTarjeta && { l:"Comisión renovación", v: fmt$(item.comisionMaximaRenovacion) },
+      { l:"Última actualización",     v: item.fechaInformacion },
+      { l:"Territorio",               v: item.territorioValidez === "0" ? "Todo el país" : item.territorioValidez },
+    ].filter(x => x && x.v && x.v !== "—" && x.v !== fmt$(0));
+
+    const detailsHTML = details.map(({ l, v }) => `
+      <div class="detail-item">
+        <div class="detail-lbl">${l}</div>
+        <div class="detail-val">${v}</div>
+      </div>`).join("");
+
+    const extraHTML = item.masInformacion && !["0","null",""].includes(String(item.masInformacion).trim())
+      ? `<div class="detail-extra">
+          <div class="detail-lbl">Más información</div>
+          <div class="detail-val">${item.masInformacion}</div>
+        </div>` : "";
+
+    return `
+      <div class="card" style="border-left-color:${leftBorderColor}">
+        <div class="card-top">
+          <div class="card-left">
+            <div class="card-entity">${item.descripcionEntidad}</div>
+            <div class="card-name">${item.nombreCompleto || item.nombreCorto}</div>
+            <div class="card-tags">${tags}</div>
+          </div>
+          <div class="card-rates">
+            <div class="rate-block">
+              <div class="rate-val ${rc}">${fmtPct(rate)}</div>
+              <div class="rate-lbl">TEA MÁX.</div>
+            </div>
+            ${!isTarjeta && cft > 0 ? `
+            <div class="rate-block">
+              <div style="font-family:'Playfair Display',serif;font-size:15px;font-weight:800;color:#f5a623">${fmtPct(cft)}</div>
+              <div class="rate-lbl">CFT MÁX.</div>
+            </div>` : ""}
+            <span class="toggle-icon">▼</span>
+          </div>
+        </div>
+        <div class="card-details" style="display:none">
+          <div class="details-grid">${detailsHTML}</div>
+          ${extraHTML}
+        </div>
+      </div>`;
+  }
+</script>
+</body>
+</html>
